@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>갈등 온도계 - Think·Puzzle·Explore</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .student-info {
+            background: #f8f9fa;
+            padding: 20px 30px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .info-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .info-group label {
+            display: block;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 5px;
+        }
+
+        .info-group input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .info-group input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            font-weight: 600;
+            color: #666;
+        }
+
+        .tab.active {
+            background: white;
+            color: #333;
+            border-bottom-color: #ff6b6b;
+        }
+
+        .tab:hover {
+            background: #e9ecef;
+        }
+
+        .tab-icon {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .step {
+            display: none;
+        }
+
+        .step.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .step h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .guide-box {
+            background: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 0 10px 10px 0;
+        }
+
+        .guide-box h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 1.1rem;
+        }
+
+        .guide-box ul {
+            margin-left: 20px;
+            color: #555;
+        }
+
+        .guide-box li {
+            margin-bottom: 5px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .form-section h4 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #ff6b6b;
+            box-shadow: 0 0 0 3px rgba(255, 107, 107, 0.1);
+        }
+
+        .thermometer-section {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .temperature-slider {
+            width: 100%;
+            max-width: 400px;
+            height: 20px;
+            border-radius: 10px;
+            background: linear-gradient(to right, #0066cc, #33ccff, #66e6ff, #ffaa00, #ff8800, #ff6600, #ff3300, #cc0000);
+            outline: none;
+            appearance: none;
+            margin: 20px 0;
+        }
+
+        .temperature-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #333;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .temperature-display {
+            font-size: 3rem;
+            font-weight: 700;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .emotion-thermometers {
+            margin: 20px 0;
+        }
+
+        .emotion-thermometer-item {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .emotion-thermometer-item:hover {
+            border-color: #ff6b6b;
+            box-shadow: 0 4px 12px rgba(255, 107, 107, 0.15);
+        }
+
+        .emotion-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .emotion-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            border: 1px solid #dee2e6;
+        }
+
+        .emotion-temp-display {
+            font-size: 20px;
+            font-weight: 700;
+            padding: 8px 15px;
+            border-radius: 20px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+
+        .emotion-slider {
+            width: 100%;
+            height: 15px;
+            border-radius: 7px;
+            background: linear-gradient(to right, #0066cc, #33ccff, #66e6ff, #ffaa00, #ff8800, #ff6600, #ff3300, #cc0000);
+            outline: none;
+            appearance: none;
+            margin: 10px 0;
+        }
+
+        .emotion-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #333;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .emotion-slider::-moz-range-thumb {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: white;
+            border: 2px solid #333;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .temp-scale {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .remove-emotion {
+            background: #dc3545;
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            transition: transform 0.2s ease;
+        }
+
+        .remove-emotion:hover {
+            transform: scale(1.1);
+        }
+
+        .add-emotion-section {
+            background: #f8f9fa;
+            border: 2px dashed #dee2e6;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .new-emotion-input {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .new-emotion-input input {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 15px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .emotion-summary {
+            background: linear-gradient(135deg, #e3f2fd, #f3e5f5);
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 25px;
+            border: 2px solid #2196f3;
+        }
+
+        .emotion-summary h5 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+
+        .summary-stats {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 8px;
+        }
+
+        .stat-label {
+            font-weight: 600;
+            color: #555;
+        }
+
+        .puzzle-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .puzzle-item {
+            background: #fff3e0;
+            padding: 20px;
+            border-radius: 10px;
+            border: 2px solid #ff9800;
+        }
+
+        .solution-ideas {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .solution-card {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .solution-card:hover {
+            border-color: #4caf50;
+            transform: translateY(-2px);
+        }
+
+        .solution-card input {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .action-plan {
+            background: #e8f5e8;
+            border: 2px solid #4caf50;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .download-section {
+            background: #f0f8f0;
+            border-radius: 10px;
+            padding: 25px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #4caf50, #45a049);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: transform 0.2s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #e0e0e0;
+            border-radius: 3px;
+            margin: 20px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #ff6b6b, #ee5a52);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .info-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .new-emotion-input {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .new-emotion-input input {
+                min-width: 100%;
+            }
+
+            .summary-stats {
+                font-size: 14px;
+            }
+
+            .stat-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 5px;
+            }
+
+            .emotion-header {
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .emotion-name {
+                flex: 1;
+                min-width: 120px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🌡️ 갈등 온도계</h1>
+            <p>Think · Puzzle · Explore로 갈등을 해결해보세요</p>
+        </div>
+
+        <div class="student-info">
+            <div class="info-row">
+                <div class="info-group">
+                    <label for="studentClass">학반</label>
+                    <input type="text" id="studentClass" placeholder="예: 3학년 2반">
+                </div>
+                <div class="info-group">
+                    <label for="studentName">이름</label>
+                    <input type="text" id="studentName" placeholder="이름을 입력하세요">
+                </div>
+                <div class="info-group">
+                    <label>날짜</label>
+                    <input type="text" id="currentDate" readonly>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 33.33%"></div>
+        </div>
+
+        <div class="tabs">
+            <div class="tab active" data-step="think">
+                <span class="tab-icon">💭</span>
+                THINK<br><small>상황 정리하기</small>
+            </div>
+            <div class="tab" data-step="puzzle">
+                <span class="tab-icon">🧩</span>
+                PUZZLE<br><small>어려운 점 찾기</small>
+            </div>
+            <div class="tab" data-step="explore">
+                <span class="tab-icon">🔍</span>
+                EXPLORE<br><small>해결책 탐색하기</small>
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- THINK 단계 -->
+            <div class="step active" id="thinkStep">
+                <h2>💭 THINK - 상황 정리하기</h2>
+                
+                <div class="guide-box">
+                    <h3>🎯 이 단계에서 해야 할 일</h3>
+                    <ul>
+                        <li>갈등 상황을 자세히 설명해보세요</li>
+                        <li>당신의 감정 온도를 직접 설정해보세요</li>
+                        <li>어떤 감정을 느꼈는지 찾아보세요</li>
+                    </ul>
+                </div>
+
+                <div class="form-section">
+                    <h4>📝 갈등 상황 설명</h4>
+                    <textarea id="conflictSituation" placeholder="무슨 일이 일어났나요? 언제, 어디서, 누구와, 어떤 상황에서 갈등이 발생했는지 자세히 써보세요."></textarea>
+                </div>
+
+                <div class="form-section">
+                    <h4>🌡️ 갈등 온도 설정</h4>
+                    <div class="thermometer-section">
+                        <p>당신이 느낀 갈등의 강도를 직접 설정해보세요 (1=매우 약함, 10=매우 강함)</p>
+                        <input type="range" class="temperature-slider" id="temperatureSlider" min="1" max="10" value="5">
+                        <div class="temperature-display" id="temperatureDisplay">5</div>
+                        <p id="temperatureLabel">보통 수준의 갈등</p>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>🌡️ 내 감정 온도계</h4>
+                    <p>갈등 상황에서 느낀 감정의 이름과 강도를 직접 설정해보세요:</p>
+                    
+                    <div id="emotionThermometers" class="emotion-thermometers">
+                        <!-- 감정-온도 쌍들이 동적으로 추가됩니다 -->
+                    </div>
+                    
+                    <div class="add-emotion-section">
+                        <div class="new-emotion-input">
+                            <input type="text" id="newEmotionName" placeholder="감정 이름을 입력하세요 (예: 화남, 억울함, 실망스러움)">
+                            <button class="btn btn-primary" onclick="addEmotionThermometer()" style="margin-left: 10px; padding: 10px 20px; font-size: 14px;">+ 감정 추가</button>
+                        </div>
+                        <p style="font-size: 12px; color: #666; margin-top: 8px;">💡 팁: '화남', '속상함', '불안함', '실망스러움', '억울함' 등 구체적인 감정 이름을 써보세요</p>
+                    </div>
+
+                    <div id="emotionSummary" class="emotion-summary" style="display: none;">
+                        <h5>📊 내 감정 분석</h5>
+                        <div class="summary-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">🔥 가장 뜨거운 감정:</span>
+                                <span id="hottestEmotion">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">❄️ 가장 차가운 감정:</span>
+                                <span id="coldestEmotion">-</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">🌡️ 평균 감정 온도:</span>
+                                <span id="averageTemp">-</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PUZZLE 단계 -->
+            <div class="step" id="puzzleStep">
+                <h2>🧩 PUZZLE - 어려운 점 찾기</h2>
+                
+                <div class="guide-box">
+                    <h3>🎯 이 단계에서 해야 할 일</h3>
+                    <ul>
+                        <li>갈등에서 가장 어렵고 복잡한 부분을 찾아보세요</li>
+                        <li>왜 해결하기 어려운지 이유를 생각해보세요</li>
+                        <li>서로 다른 관점들을 정리해보세요</li>
+                    </ul>
+                </div>
+
+                <div class="puzzle-grid">
+                    <div class="puzzle-item">
+                        <h4>🤔 가장 어려운 점</h4>
+                        <textarea id="mainDifficulty" placeholder="이 갈등에서 가장 어렵고 복잡한 부분은 무엇인가요?"></textarea>
+                    </div>
+                    
+                    <div class="puzzle-item">
+                        <h4>❓ 해결이 어려운 이유</h4>
+                        <textarea id="whyDifficult" placeholder="왜 이 갈등이 쉽게 해결되지 않을까요?"></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>👀 서로 다른 관점들</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                        <div>
+                            <label><strong>내 관점:</strong></label>
+                            <textarea id="myPerspective" placeholder="나는 어떻게 생각하나요?"></textarea>
+                        </div>
+                        <div>
+                            <label><strong>상대방 관점:</strong></label>
+                            <textarea id="otherPerspective" placeholder="상대방은 어떻게 생각할까요?"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>🎯 핵심 쟁점</h4>
+                    <textarea id="coreIssue" placeholder="결국 이 갈등의 핵심은 무엇인가요? 정말 중요한 것은 무엇인가요?"></textarea>
+                </div>
+            </div>
+
+            <!-- EXPLORE 단계 -->
+            <div class="step" id="exploreStep">
+                <h2>🔍 EXPLORE - 해결책 탐색하기</h2>
+                
+                <div class="guide-box">
+                    <h3>🎯 이 단계에서 해야 할 일</h3>
+                    <ul>
+                        <li>다양한 해결 방법들을 브레인스토밍해보세요</li>
+                        <li>각 방법의 장단점을 생각해보세요</li>
+                        <li>실제로 실행할 수 있는 구체적인 계획을 세워보세요</li>
+                    </ul>
+                </div>
+
+                <div class="form-section">
+                    <h4>💡 해결 아이디어들</h4>
+                    <p>가능한 모든 해결 방법을 생각해보세요 (좋은 아이디어든 나쁜 아이디어든 일단 써보세요):</p>
+                    <div class="solution-ideas" id="solutionIdeas">
+                        <div class="solution-card">
+                            <label>아이디어 1:</label>
+                            <input type="text" placeholder="첫 번째 해결 아이디어">
+                        </div>
+                        <div class="solution-card">
+                            <label>아이디어 2:</label>
+                            <input type="text" placeholder="두 번째 해결 아이디어">
+                        </div>
+                        <div class="solution-card">
+                            <label>아이디어 3:</label>
+                            <input type="text" placeholder="세 번째 해결 아이디어">
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="addSolutionCard()" style="margin-top: 15px;">아이디어 추가 +</button>
+                </div>
+
+                <div class="form-section">
+                    <h4>⭐ 최선의 해결책</h4>
+                    <textarea id="bestSolution" placeholder="위의 아이디어들 중에서 가장 좋다고 생각하는 해결책은 무엇인가요? 왜 그렇게 생각하나요?"></textarea>
+                </div>
+
+                <div class="action-plan">
+                    <h4>📋 실행 계획</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 15px;">
+                        <div>
+                            <label><strong>언제 실행할까요?</strong></label>
+                            <input type="text" id="whenExecute" placeholder="예: 내일 쉬는 시간에">
+                        </div>
+                        <div>
+                            <label><strong>어떻게 시작할까요?</strong></label>
+                            <input type="text" id="howStart" placeholder="예: 먼저 사과부터 하기">
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <label><strong>구체적인 행동 계획:</strong></label>
+                        <textarea id="actionSteps" placeholder="1단계: ... &#10;2단계: ... &#10;3단계: ..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>🤝 도움이 필요한 부분</h4>
+                    <textarea id="helpNeeded" placeholder="이 갈등을 해결하기 위해 누구의 도움이 필요하나요? 어떤 도움이 필요한가요?"></textarea>
+                </div>
+
+                <div class="download-section">
+                    <h3>📄 성찰 일지 저장</h3>
+                    <p>지금까지 작성한 내용을 저장하여 나중에 참고하세요</p>
+                    <button class="download-btn" onclick="downloadAsImage()">📷 이미지로 저장</button>
+                    <button class="download-btn" onclick="downloadAsPDF()">📄 PDF로 저장</button>
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <button class="btn btn-secondary" id="prevBtn" onclick="previousStep()" disabled>이전</button>
+                <div id="stepIndicator">1 / 3</div>
+                <button class="btn btn-primary" id="nextBtn" onclick="nextStep()">다음</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    
+    <script>
+        let currentStep = 1;
+        const totalSteps = 3;
+        let emotionCounter = 0;
+        let emotions = []; // {id, name, temperature} 객체들의 배열
+
+        // 온도 레벨 라벨
+        const temperatureLabels = {
+            1: '매우 약한 갈등', 2: '약한 갈등', 3: '경미한 갈등', 4: '약간의 갈등', 
+            5: '보통 수준의 갈등', 6: '조금 심한 갈등', 7: '심한 갈등', 8: '상당히 심한 갈등',
+            9: '매우 심한 갈등', 10: '극도로 심한 갈등'
+        };
+
+        // 초기화
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('currentDate').value = new Date().toLocaleDateString('ko-KR');
+            initializeTemperatureSlider();
+            updateProgress();
+            
+            // Enter 키로 감정 추가
+            document.getElementById('newEmotionName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    addEmotionThermometer();
+                }
+            });
+            
+            // 기본 감정 몇 개 추가
+            addEmotionThermometer('화남');
+            addEmotionThermometer('속상함');
+        });
+
+        // 온도계 슬라이더 초기화
+        function initializeTemperatureSlider() {
+            const slider = document.getElementById('temperatureSlider');
+            const display = document.getElementById('temperatureDisplay');
+            const label = document.getElementById('temperatureLabel');
+
+            slider.addEventListener('input', function() {
+                const value = parseInt(this.value);
+                display.textContent = value;
+                display.style.color = getColorForTemperature(value);
+                label.textContent = temperatureLabels[value];
+            });
+        }
+
+        // 온도별 색상
+        function getColorForTemperature(temp) {
+            const colors = {
+                1: '#0066cc', 2: '#0080ff', 3: '#00aaff', 4: '#33ccff', 5: '#66e6ff',
+                6: '#ffaa00', 7: '#ff8800', 8: '#ff6600', 9: '#ff3300', 10: '#cc0000'
+            };
+            return colors[temp] || '#666666';
+        }
+
+        // 탭 전환
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', function() {
+                const targetStep = this.dataset.step;
+                if (targetStep === 'think') switchToStep(1);
+                else if (targetStep === 'puzzle') switchToStep(2);
+                else if (targetStep === 'explore') switchToStep(3);
+            });
+        });
+
+        // 단계 전환
+        function switchToStep(step) {
+            // 탭 활성화
+            document.querySelectorAll('.tab').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.step').forEach(stepEl => stepEl.classList.remove('active'));
+
+            const stepNames = ['think', 'puzzle', 'explore'];
+            document.querySelector(`[data-step="${stepNames[step-1]}"]`).classList.add('active');
+            document.getElementById(`${stepNames[step-1]}Step`).classList.add('active');
+
+            currentStep = step;
+            updateNavigation();
+            updateProgress();
+        }
+
+        // 다음 단계
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                switchToStep(currentStep + 1);
+            }
+        }
+
+        // 이전 단계
+        function previousStep() {
+            if (currentStep > 1) {
+                switchToStep(currentStep - 1);
+            }
+        }
+
+        // 네비게이션 업데이트
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const stepIndicator = document.getElementById('stepIndicator');
+
+            prevBtn.disabled = currentStep === 1;
+            nextBtn.style.display = currentStep === totalSteps ? 'none' : 'block';
+            stepIndicator.textContent = `${currentStep} / ${totalSteps}`;
+        }
+
+        // 진행률 업데이트
+        function updateProgress() {
+            const progressFill = document.getElementById('progressFill');
+            const percentage = (currentStep / totalSteps) * 100;
+            progressFill.style.width = `${percentage}%`;
+        }
+
+        // 감정 온도계 추가
+        function addEmotionThermometer(emotionName = '') {
+            const name = emotionName || document.getElementById('newEmotionName').value.trim();
+            
+            if (!name) {
+                if (!emotionName) {
+                    alert('감정 이름을 입력해주세요.');
+                }
+                return;
+            }
+
+            // 중복 체크
+            if (emotions.some(emotion => emotion.name === name)) {
+                alert('이미 추가된 감정입니다.');
+                return;
+            }
+
+            emotionCounter++;
+            const emotionId = `emotion-${emotionCounter}`;
+            const temperature = 5; // 기본값
+
+            // 감정 객체 추가
+            emotions.push({
+                id: emotionId,
+                name: name,
+                temperature: temperature
+            });
+
+            // HTML 요소 생성
+            const container = document.getElementById('emotionThermometers');
+            const emotionDiv = document.createElement('div');
+            emotionDiv.className = 'emotion-thermometer-item';
+            emotionDiv.id = `thermometer-${emotionId}`;
+            
+            emotionDiv.innerHTML = `
+                <div class="emotion-header">
+                    <div class="emotion-name">${name}</div>
+                    <div class="emotion-temp-display" id="temp-display-${emotionId}" style="background-color: ${getColorForTemperature(temperature)};">${temperature}도</div>
+                    <button class="remove-emotion" onclick="removeEmotionThermometer('${emotionId}')">×</button>
+                </div>
+                <input type="range" class="emotion-slider" id="slider-${emotionId}" min="1" max="10" value="${temperature}">
+                <div class="temp-scale">
+                    <span>1도 (매우 약함)</span>
+                    <span>5도 (보통)</span>
+                    <span>10도 (매우 강함)</span>
+                </div>
+            `;
+
+            container.appendChild(emotionDiv);
+
+            // 슬라이더 이벤트 리스너 추가
+            const slider = document.getElementById(`slider-${emotionId}`);
+            slider.addEventListener('input', function() {
+                updateEmotionTemperature(emotionId, parseInt(this.value));
+            });
+
+            // 입력 필드 초기화
+            if (!emotionName) {
+                document.getElementById('newEmotionName').value = '';
+            }
+
+            updateEmotionSummary();
+        }
+
+        // 감정 온도 업데이트
+        function updateEmotionTemperature(emotionId, temperature) {
+            // 감정 배열에서 업데이트
+            const emotion = emotions.find(e => e.id === emotionId);
+            if (emotion) {
+                emotion.temperature = temperature;
+            }
+
+            // 화면 표시 업데이트
+            const display = document.getElementById(`temp-display-${emotionId}`);
+            display.textContent = `${temperature}도`;
+            display.style.backgroundColor = getColorForTemperature(temperature);
+
+            updateEmotionSummary();
+        }
+
+        // 감정 온도계 제거
+        function removeEmotionThermometer(emotionId) {
+            // 감정 배열에서 제거
+            emotions = emotions.filter(emotion => emotion.id !== emotionId);
+            
+            // HTML 요소 제거
+            const thermometerElement = document.getElementById(`thermometer-${emotionId}`);
+            thermometerElement.remove();
+
+            updateEmotionSummary();
+        }
+
+        // 감정 요약 업데이트
+        function updateEmotionSummary() {
+            const summaryDiv = document.getElementById('emotionSummary');
+            
+            if (emotions.length === 0) {
+                summaryDiv.style.display = 'none';
+                return;
+            }
+
+            summaryDiv.style.display = 'block';
+
+            // 통계 계산
+            const temperatures = emotions.map(e => e.temperature);
+            const maxTemp = Math.max(...temperatures);
+            const minTemp = Math.min(...temperatures);
+            const avgTemp = temperatures.reduce((sum, temp) => sum + temp, 0) / temperatures.length;
+
+            const hottestEmotion = emotions.find(e => e.temperature === maxTemp);
+            const coldestEmotion = emotions.find(e => e.temperature === minTemp);
+
+            // 화면에 표시
+            document.getElementById('hottestEmotion').textContent = `${hottestEmotion.name} (${maxTemp}도)`;
+            document.getElementById('hottestEmotion').style.color = getColorForTemperature(maxTemp);
+            
+            document.getElementById('coldestEmotion').textContent = `${coldestEmotion.name} (${minTemp}도)`;
+            document.getElementById('coldestEmotion').style.color = getColorForTemperature(minTemp);
+            
+            document.getElementById('averageTemp').textContent = `${avgTemp.toFixed(1)}도`;
+            document.getElementById('averageTemp').style.color = getColorForTemperature(Math.round(avgTemp));
+        }
+
+        // 해결책 카드 추가
+        function addSolutionCard() {
+            const container = document.getElementById('solutionIdeas');
+            const cardCount = container.children.length + 1;
+            
+            const card = document.createElement('div');
+            card.className = 'solution-card';
+            card.innerHTML = `
+                <label>아이디어 ${cardCount}:</label>
+                <input type="text" placeholder="${cardCount}번째 해결 아이디어">
+            `;
+            container.appendChild(card);
+        }
+
+        // 데이터 수집
+        function collectAllData() {
+            const studentClass = document.getElementById('studentClass').value;
+            const studentName = document.getElementById('studentName').value;
+            const currentDate = document.getElementById('currentDate').value;
+            
+            // THINK 단계 데이터
+            const conflictSituation = document.getElementById('conflictSituation').value;
+            const temperature = document.getElementById('temperatureSlider').value;
+            
+            // 감정 온도계 데이터
+            const emotionTemperatures = emotions.map(emotion => ({
+                name: emotion.name,
+                temperature: emotion.temperature
+            }));
+            
+            // PUZZLE 단계 데이터
+            const mainDifficulty = document.getElementById('mainDifficulty').value;
+            const whyDifficult = document.getElementById('whyDifficult').value;
+            const myPerspective = document.getElementById('myPerspective').value;
+            const otherPerspective = document.getElementById('otherPerspective').value;
+            const coreIssue = document.getElementById('coreIssue').value;
+            
+            // EXPLORE 단계 데이터
+            const solutionIdeas = Array.from(document.querySelectorAll('#solutionIdeas input')).map(input => input.value).filter(val => val.trim());
+            const bestSolution = document.getElementById('bestSolution').value;
+            const whenExecute = document.getElementById('whenExecute').value;
+            const howStart = document.getElementById('howStart').value;
+            const actionSteps = document.getElementById('actionSteps').value;
+            const helpNeeded = document.getElementById('helpNeeded').value;
+
+            return {
+                studentInfo: { studentClass, studentName, date: currentDate },
+                think: { conflictSituation, temperature, emotionTemperatures },
+                puzzle: { mainDifficulty, whyDifficult, myPerspective, otherPerspective, coreIssue },
+                explore: { solutionIdeas, bestSolution, whenExecute, howStart, actionSteps, helpNeeded }
+            };
+        }
+
+        // 이미지로 다운로드
+        function downloadAsImage() {
+            const data = collectAllData();
+            const downloadContainer = createDownloadContainer(data);
+            document.body.appendChild(downloadContainer);
+            
+            html2canvas(downloadContainer, {
+                backgroundColor: 'white',
+                scale: 2,
+                useCORS: true,
+                height: downloadContainer.scrollHeight,
+                windowHeight: downloadContainer.scrollHeight
+            }).then(canvas => {
+                const link = document.createElement('a');
+                link.download = `갈등온도계_${data.studentInfo.studentClass}_${data.studentInfo.studentName}_${data.studentInfo.date}.png`;
+                link.href = canvas.toDataURL();
+                link.click();
+                document.body.removeChild(downloadContainer);
+            });
+        }
+
+        // PDF로 다운로드
+        function downloadAsPDF() {
+            const data = collectAllData();
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF();
+            
+            pdf.setFont('helvetica');
+            
+            // 제목
+            pdf.setFontSize(20);
+            pdf.text('갈등 온도계 성찰 일지', 20, 30);
+            
+            // 학생 정보
+            pdf.setFontSize(12);
+            pdf.text(`학반: ${data.studentInfo.studentClass}`, 20, 50);
+            pdf.text(`이름: ${data.studentInfo.studentName}`, 20, 60);
+            pdf.text(`날짜: ${data.studentInfo.date}`, 20, 70);
+            
+            let yPos = 90;
+            
+            // THINK 섹션
+            pdf.setFontSize(16);
+            pdf.text('THINK - 상황 정리하기', 20, yPos);
+            yPos += 15;
+            
+            pdf.setFontSize(10);
+            pdf.text(`갈등 온도: ${data.think.temperature}/10`, 20, yPos);
+            yPos += 10;
+            pdf.text(`감정: ${data.think.selectedEmotions.join(', ')}`, 20, yPos);
+            yPos += 15;
+            
+            const conflictLines = pdf.splitTextToSize(data.think.conflictSituation, 170);
+            pdf.text(conflictLines, 20, yPos);
+            yPos += conflictLines.length * 5 + 15;
+            
+            // PUZZLE 섹션
+            if (yPos > 250) {
+                pdf.addPage();
+                yPos = 20;
+            }
+            
+            pdf.setFontSize(16);
+            pdf.text('PUZZLE - 어려운 점 찾기', 20, yPos);
+            yPos += 15;
+            
+            pdf.setFontSize(10);
+            const difficultyLines = pdf.splitTextToSize(`어려운 점: ${data.puzzle.mainDifficulty}`, 170);
+            pdf.text(difficultyLines, 20, yPos);
+            yPos += difficultyLines.length * 5 + 10;
+            
+            // EXPLORE 섹션
+            if (yPos > 200) {
+                pdf.addPage();
+                yPos = 20;
+            }
+            
+            pdf.setFontSize(16);
+            pdf.text('EXPLORE - 해결책 탐색하기', 20, yPos);
+            yPos += 15;
+            
+            pdf.setFontSize(10);
+            const solutionLines = pdf.splitTextToSize(`최선의 해결책: ${data.explore.bestSolution}`, 170);
+            pdf.text(solutionLines, 20, yPos);
+            yPos += solutionLines.length * 5 + 10;
+            
+            const actionLines = pdf.splitTextToSize(`실행 계획: ${data.explore.actionSteps}`, 170);
+            pdf.text(actionLines, 20, yPos);
+            
+            pdf.save(`갈등온도계_${data.studentInfo.studentClass}_${data.studentInfo.studentName}.pdf`);
+        }
+
+        // 다운로드용 컨테이너 생성
+        function createDownloadContainer(data) {
+            const container = document.createElement('div');
+            container.style.position = 'fixed';
+            container.style.left = '-9999px';
+            container.style.width = '800px';
+            container.style.backgroundColor = 'white';
+            container.style.padding = '40px';
+            container.style.fontFamily = 'Arial, sans-serif';
+            
+            container.innerHTML = `
+                <div style="text-align: center; margin-bottom: 30px; border-bottom: 3px solid #ff6b6b; padding-bottom: 20px;">
+                    <h1 style="color: #ff6b6b; margin-bottom: 10px; font-size: 2.5em;">🌡️ 갈등 온도계 성찰 일지</h1>
+                    <p style="color: #666; font-size: 18px;">Think · Puzzle · Explore</p>
+                    <p style="color: #999; font-size: 14px;">작성일: ${data.studentInfo.date}</p>
+                </div>
+                
+                <div style="display: flex; justify-content: space-between; background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 30px;">
+                    <div><strong>학반:</strong> ${data.studentInfo.studentClass}</div>
+                    <div><strong>이름:</strong> ${data.studentInfo.studentName}</div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h2 style="color: #333; border-bottom: 2px solid #ff6b6b; padding-bottom: 10px; margin-bottom: 20px;">💭 THINK - 상황 정리하기</h2>
+                    
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <div style="text-align: center; margin-bottom: 15px;">
+                            <div style="font-size: 3em; font-weight: bold; color: ${getColorForTemperature(data.think.temperature)};">${data.think.temperature}</div>
+                            <div style="font-size: 1.2em; color: #666;">${temperatureLabels[data.think.temperature]}</div>
+                        </div>
+                        
+                        ${data.think.emotionTemperatures.length > 0 ? `
+                        <div style="margin-top: 20px;">
+                            <h4 style="color: #333; margin-bottom: 15px; text-align: center;">🌡️ 감정별 온도</h4>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px;">
+                                ${data.think.emotionTemperatures.map(emotion => `
+                                    <div style="background: white; padding: 12px; border-radius: 8px; border: 2px solid ${getColorForTemperature(emotion.temperature)}; text-align: center;">
+                                        <div style="font-weight: 600; color: #333; margin-bottom: 5px;">${emotion.name}</div>
+                                        <div style="font-size: 1.5em; font-weight: bold; color: ${getColorForTemperature(emotion.temperature)};">${emotion.temperature}도</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            ${emotions.length > 0 ? `
+                            <div style="background: rgba(255,255,255,0.8); padding: 15px; border-radius: 8px; margin-top: 15px;">
+                                <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 14px;">
+                                    <div><strong>🔥 가장 뜨거운:</strong> ${emotions.reduce((max, e) => e.temperature > max.temperature ? e : max).name} (${Math.max(...emotions.map(e => e.temperature))}도)</div>
+                                    <div><strong>❄️ 가장 차가운:</strong> ${emotions.reduce((min, e) => e.temperature < min.temperature ? e : min).name} (${Math.min(...emotions.map(e => e.temperature))}도)</div>
+                                    <div><strong>📊 평균:</strong> ${(emotions.reduce((sum, e) => sum + e.temperature, 0) / emotions.length).toFixed(1)}도</div>
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px;">
+                        <strong>갈등 상황:</strong><br>
+                        <p style="line-height: 1.6; margin-top: 10px;">${data.think.conflictSituation}</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h2 style="color: #333; border-bottom: 2px solid #ff9800; padding-bottom: 10px; margin-bottom: 20px;">🧩 PUZZLE - 어려운 점 찾기</h2>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div style="background: #fff3e0; padding: 15px; border-radius: 8px;">
+                            <strong>가장 어려운 점:</strong><br>
+                            <p style="margin-top: 8px; line-height: 1.4;">${data.puzzle.mainDifficulty}</p>
+                        </div>
+                        <div style="background: #fff3e0; padding: 15px; border-radius: 8px;">
+                            <strong>해결이 어려운 이유:</strong><br>
+                            <p style="margin-top: 8px; line-height: 1.4;">${data.puzzle.whyDifficult}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px;">
+                        <div style="background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                            <strong>내 관점:</strong><br>
+                            <p style="margin-top: 8px; line-height: 1.4;">${data.puzzle.myPerspective}</p>
+                        </div>
+                        <div style="background: #fce4ec; padding: 15px; border-radius: 8px;">
+                            <strong>상대방 관점:</strong><br>
+                            <p style="margin-top: 8px; line-height: 1.4;">${data.puzzle.otherPerspective}</p>
+                        </div>
+                    </div>
+                    
+                    <div style="background: #f0f4ff; padding: 20px; border-radius: 10px; border-left: 5px solid #3f51b5;">
+                        <strong>핵심 쟁점:</strong><br>
+                        <p style="margin-top: 10px; line-height: 1.6;">${data.puzzle.coreIssue}</p>
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 30px;">
+                    <h2 style="color: #333; border-bottom: 2px solid #4caf50; padding-bottom: 10px; margin-bottom: 20px;">🔍 EXPLORE - 해결책 탐색하기</h2>
+                    
+                    <div style="background: #f1f8e9; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <strong>해결 아이디어들:</strong><br>
+                        <ul style="margin-top: 10px; line-height: 1.6;">
+                            ${data.explore.solutionIdeas.map(idea => `<li>${idea}</li>`).join('')}
+                        </ul>
+                    </div>
+                    
+                    <div style="background: #e8f5e8; padding: 20px; border-radius: 10px; border-left: 5px solid #4caf50; margin-bottom: 20px;">
+                        <strong>최선의 해결책:</strong><br>
+                        <p style="margin-top: 10px; line-height: 1.6;">${data.explore.bestSolution}</p>
+                    </div>
+                    
+                    <div style="background: #fff3e0; padding: 20px; border-radius: 10px;">
+                        <strong>실행 계획:</strong><br>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0;">
+                            <div><strong>언제:</strong> ${data.explore.whenExecute}</div>
+                            <div><strong>어떻게:</strong> ${data.explore.howStart}</div>
+                        </div>
+                        <div style="margin-top: 15px;">
+                            <strong>구체적 단계:</strong><br>
+                            <p style="margin-top: 8px; line-height: 1.6; white-space: pre-line;">${data.explore.actionSteps}</p>
+                        </div>
+                        ${data.explore.helpNeeded ? `<div style="margin-top: 15px;"><strong>필요한 도움:</strong><br><p style="margin-top: 8px; line-height: 1.6;">${data.explore.helpNeeded}</p></div>` : ''}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #eee; color: #666; font-size: 14px;">
+                    갈등 온도계 - Think·Puzzle·Explore로 갈등을 해결해보세요
+                </div>
+            `;
+            
+            return container;
+        }
+
+        // 로컬 저장소에 데이터 저장 (선택사항)
+        function saveToLocalStorage() {
+            const data = collectAllData();
+            const saved = JSON.parse(localStorage.getItem('conflictReflections') || '[]');
+            saved.push({...data, timestamp: new Date().toISOString()});
+            if (saved.length > 50) saved.splice(0, saved.length - 50); // 최대 50개만 보관
+            localStorage.setItem('conflictReflections', JSON.stringify(saved));
+        }
+
+        // 페이지 떠날 때 자동 저장
+        window.addEventListener('beforeunload', saveToLocalStorage);
+    </script>
+</body>
+</html>
